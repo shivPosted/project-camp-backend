@@ -7,7 +7,6 @@ import env, { isTest } from "../env.ts";
 const app = express();
 
 const whiteList = ["http://localhost:5173"];
-const port = env.PORT;
 
 //for security
 app.use(helmet());
@@ -55,9 +54,5 @@ app.use(
   app.get("/", (req, res) => {
     res.send("<h1>Hello Backend</h1>");
   }));
-
-app.listen(port, (err) => {
-  console.log(`app listening on http://localhost:${port}`);
-});
 
 export default app;

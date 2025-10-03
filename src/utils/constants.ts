@@ -11,6 +11,7 @@ export const TaskStatus = {
   IN_PROGRESS: "in_progress",
   DONE: "done",
 } as const;
+
 const RolesValues = Object.values(UserRoles);
 const TaskValues = Object.values(TaskStatus);
 

@@ -1,4 +1,4 @@
-import mongoose, { connections } from "mongoose";
+import mongoose from "mongoose";
 import env from "../../env.ts";
 
 async function dbConnection() {
@@ -6,6 +6,7 @@ async function dbConnection() {
     const connection = await mongoose.connect(
       `${env.MONGODB_URI}/${env.MONGODB_NAME}`
     );
+    console.log("MongoDB connected ✅");
     return connection;
   } catch (error) {
     console.error("Connection to db failed", error);

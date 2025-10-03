@@ -3,6 +3,7 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cors from "cors";
 import env, { isTest } from "../env.ts";
+import healthCheckRouter from "./routes/healthCheck.route.ts";
 
 const app = express();
 
@@ -50,9 +51,8 @@ app.use(
   })
 );
 //for serving static files
-(app.use(express.static("public")),
-  app.get("/", (req, res) => {
-    res.send("<h1>Hello Backend</h1>");
-  }));
+app.use(express.static("public"));
+
+app.use("/api/v1/healthcheck", healthCheckRouter);
 
 export default app;

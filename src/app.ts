@@ -11,7 +11,7 @@ const port = env.PORT;
 
 //for security
 app.use(helmet());
-//for logs
+//for request logs
 app.use(
   morgan("dev", {
     skip: () => isTest(),

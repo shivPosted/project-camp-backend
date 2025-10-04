@@ -13,6 +13,7 @@ const envSchema = z.object({
   MONGODB_URI: z.string().startsWith("mongodb+srv://"),
   MONGODB_NAME: z.string().default("projectcamp"),
   PORT: z.coerce.number().positive().default(8001),
+  SALT_ROUDS: z.coerce.number().positive().default(10),
 });
 
 type Env = z.infer<typeof envSchema>;

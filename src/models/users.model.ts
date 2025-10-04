@@ -71,6 +71,11 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
+//adding method for checking if the password is correct during login
+userSchema.methods.isPasswordCorrect = async function (password: string) {
+  return await bcrypt.compare(password, this.password);
+};
+
 const User = mongoose.model("User", userSchema);
 
 export default User;

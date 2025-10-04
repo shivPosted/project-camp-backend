@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 
-import { z, ZodError, ZodType } from "zod";
+import { ZodError, ZodType } from "zod";
 
 function validateSchema<T extends ZodType>(
   schema: T,
@@ -10,6 +10,7 @@ function validateSchema<T extends ZodType>(
     try {
       const validatedData = schema.parse(req.body);
       req[target] = validatedData;
+      next();
     } catch (error) {
       if (error instanceof ZodError) {
         //if zod validation failed

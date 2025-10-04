@@ -1,4 +1,8 @@
 import mongoose, { Schema } from "mongoose";
+import bcrypt from "bcrypt";
+import env from "../../env.ts";
+
+const saltRouds = env.SALT_ROUDS;
 
 const userSchema = new Schema(
   {
@@ -58,6 +62,14 @@ const userSchema = new Schema(
     timestamps: true,
   }
 );
+
+//adding pre hook for save to encrypt password if new or modified
+userSchema.pre("save", async function (next) {
+  if (!this.isModified(this.password)) next(); //return immediately if password is not modified or if another fields are getting modified
+
+  this.password = await bcrypt.hash(this.password, saltRouds);
+  next();
+});
 
 const User = mongoose.model("User", userSchema);
 

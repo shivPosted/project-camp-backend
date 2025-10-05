@@ -105,7 +105,16 @@ userSchema.methods.generateRefreshToken = function (): string {
     }
   );
 };
+userSchema.methods.generateRandomToken = function () {
+  const unhasedToken = crypto.randomBytes(32).toString("hex");
+  const hashedToken = crypto
+    .createHash("sha256")
+    .update(unhasedToken)
+    .digest("hex");
+  const tokenExpiry = Date.now() + 15 * 1000 * 60;
 
+  return { unhasedToken, hashedToken, tokenExpiry };
+};
 const User = mongoose.model("User", userSchema);
 
 export default User;

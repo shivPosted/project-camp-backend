@@ -14,6 +14,24 @@ const envSchema = z.object({
   MONGODB_NAME: z.string().default("projectcamp"),
   PORT: z.coerce.number().positive().default(8001),
   SALT_ROUDS: z.coerce.number().positive().default(10),
+  ACCESS_TOKEN_SECRET: z
+    .string()
+    .min(32, "Access token key must be at least 32 characters long"),
+  REFRESH_TOKEN_SECRET: z
+    .string()
+    .min(32, "Access token key must be at least 32 characters long"),
+  ACCESS_TOKEN_EXPIRY: z
+    .string()
+    .regex(
+      /^(\d+[smhdwy])$|^\d+$/,
+      "ACCESS_TOKEN_EXPIRY must be like '1d', '30m', or a number of seconds"
+    ),
+  REFRESH_TOKEN_EXPIRY: z
+    .string()
+    .regex(
+      /^(\d+[smhdwy])$|^\d+$/,
+      "REFRESH_TOKEN_EXPIRY must be like '1d', '7d', or a number of seconds"
+    ),
 });
 
 type Env = z.infer<typeof envSchema>;

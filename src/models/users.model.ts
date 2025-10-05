@@ -1,8 +1,8 @@
 import mongoose, { Schema } from "mongoose";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import crypto from "node:crypto";
 import env from "../../env.ts";
-
-const saltRouds = env.SALT_ROUDS;
 
 const userSchema = new Schema(
   {
@@ -67,13 +67,43 @@ const userSchema = new Schema(
 userSchema.pre("save", async function (next) {
   if (!this.isModified(this.password)) next(); //return immediately if password is not modified or if another fields are getting modified
 
-  this.password = await bcrypt.hash(this.password, saltRouds);
+  this.password = await bcrypt.hash(this.password, env.SALT_ROUDS);
   next();
 });
 
 //adding method for checking if the password is correct during login
 userSchema.methods.isPasswordCorrect = async function (password: string) {
   return await bcrypt.compare(password, this.password);
+};
+
+//generating access and refresh tokens
+
+userSchema.methods.generateAccessToken = function (): string {
+  return jwt.sign(
+    {
+      _id: this._id,
+      email: this.email,
+      userName: this.userName,
+    },
+    env.ACCESS_TOKEN_SECRET,
+    {
+      expiresIn: env.ACCESS_TOKEN_EXPIRY,
+    }
+  );
+};
+
+userSchema.methods.generateRefreshToken = function (): string {
+  return jwt.sign(
+    {
+      _id: this._id,
+      email: this.email,
+      userName: this.userName,
+    },
+    env.REFRESH_TOKEN_SECRET,
+    {
+      expiresIn: env.REFRESH_TOKEN_EXPIRY,
+    }
+  );
 };
 
 const User = mongoose.model("User", userSchema);

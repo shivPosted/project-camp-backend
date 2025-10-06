@@ -105,6 +105,7 @@ userSchema.methods.generateRefreshToken = function (): string {
     }
   );
 };
+
 userSchema.methods.generateRandomToken = function () {
   const unhasedToken = crypto.randomBytes(32).toString("hex");
   const hashedToken = crypto

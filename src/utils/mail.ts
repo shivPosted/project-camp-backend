@@ -1,11 +1,20 @@
 import Mailgen from "mailgen";
 import type Mail from "nodemailer/lib/mailer/index.js";
 import { mailGenerator, transport } from "./mailHelper.ts";
+import { optional } from "zod";
+
+//TODO: remember to check mail options like from , to , subject fields
 
 async function sendMail(
   options: Mail.Options,
   mailgenContent: Mailgen.Content
 ) {
+  if (!options.from || !options.to || !options.subject) {
+    throw new Error(
+      "Missing necessary fields from mail options. from, to or subject"
+    );
+  }
+
   const textContent = mailGenerator.generatePlaintext(mailgenContent);
   const htmlContent = mailGenerator.generate(mailgenContent);
 
@@ -18,7 +27,7 @@ async function sendMail(
   try {
     await transport.sendMail(mail);
   } catch (error) {
-    console.error("Mail sending services failed");
+    console.error("Mail sending services failed", error);
   }
 }
 
@@ -33,7 +42,7 @@ function emailVerificationMailgenContent(
       action: {
         instructions: "To get Started, please click here",
         button: {
-          text: "Confirm your Accout",
+          text: "Confirm your Account",
           color: "#abe9b3",
           link: verificationURL,
         },

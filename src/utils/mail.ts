@@ -6,6 +6,7 @@ function emailVerificationMailgenContent(
 ): Mailgen.Content {
   return {
     body: {
+      name: userName,
       intro: "Welcome to our App, We're happy to have you on board",
       action: {
         instructions: "To get Started, please click here",
@@ -36,5 +37,4 @@ function forgotPasswordMailgenContent(resetURL: string): Mailgen.Content {
     },
   };
 }
-
 export { forgotPasswordMailgenContent, emailVerificationMailgenContent };

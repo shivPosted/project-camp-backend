@@ -32,6 +32,10 @@ const envSchema = z.object({
       /^(\d+[smhdwy])$|^\d+$/,
       "REFRESH_TOKEN_EXPIRY must be like '1d', '7d', or a number of seconds"
     ),
+  MAILTRAP_SMTP_HOST: z.string().startsWith("sandbox.smtp"),
+  MAILTRAP_SMTP_PORT: z.coerce.number().default(2525),
+  MAILTRAP_SMTP_USER: z.string("SMTP user missing"),
+  MAILTRAP_SMTP_PASSWORD: z.string("SMTP password required"),
 });
 
 type Env = z.infer<typeof envSchema>;

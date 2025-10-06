@@ -1,4 +1,26 @@
 import Mailgen from "mailgen";
+import type Mail from "nodemailer/lib/mailer/index.js";
+import { mailGenerator, transport } from "./mailHelper.ts";
+
+async function sendMail(
+  options: Mail.Options,
+  mailgenContent: Mailgen.Content
+) {
+  const textContent = mailGenerator.generatePlaintext(mailgenContent);
+  const htmlContent = mailGenerator.generate(mailgenContent);
+
+  const mail: Mail.Options = {
+    ...options,
+    text: textContent,
+    html: htmlContent,
+  };
+
+  try {
+    await transport.sendMail(mail);
+  } catch (error) {
+    console.error("Mail sending services failed");
+  }
+}
 
 function emailVerificationMailgenContent(
   userName: string,
@@ -37,4 +59,9 @@ function forgotPasswordMailgenContent(resetURL: string): Mailgen.Content {
     },
   };
 }
-export { forgotPasswordMailgenContent, emailVerificationMailgenContent };
+
+export {
+  forgotPasswordMailgenContent,
+  emailVerificationMailgenContent,
+  sendMail,
+};

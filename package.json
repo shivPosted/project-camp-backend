@@ -23,6 +23,7 @@
     "@types/mailgen": "^2.0.7",
     "@types/morgan": "^1.9.10",
     "@types/node": "^24.6.2",
+    "@types/nodemailer": "^7.0.2",
     "@types/qs": "^6.14.0",
     "nodemon": "^3.1.10",
     "prettier": "3.6.2",
@@ -41,6 +42,7 @@
     "mailgen": "^2.0.30",
     "mongoose": "^8.19.0",
     "morgan": "^1.10.1",
+    "nodemailer": "^7.0.7",
     "qs": "^6.14.0",
     "zod": "^4.1.11"
   }

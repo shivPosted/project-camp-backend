@@ -1,7 +1,6 @@
 import Mailgen from "mailgen";
 import type Mail from "nodemailer/lib/mailer/index.js";
 import { mailGenerator, transport } from "./mailHelper.ts";
-import { optional } from "zod";
 
 //TODO: remember to check mail options like from , to , subject fields
 
@@ -9,6 +8,7 @@ async function sendMail(
   options: Mail.Options,
   mailgenContent: Mailgen.Content
 ) {
+  //guard clause if core fields are not recieved
   if (!options.from || !options.to || !options.subject) {
     throw new Error(
       "Missing necessary fields from mail options. from, to or subject"

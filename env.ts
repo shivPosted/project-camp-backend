@@ -25,13 +25,15 @@ const envSchema = z.object({
     .regex(
       /^(\d+[smhdwy])$|^\d+$/,
       "ACCESS_TOKEN_EXPIRY must be like '1d', '30m', or a number of seconds"
-    ),
+    )
+    .default("1d"),
   REFRESH_TOKEN_EXPIRY: z
     .string()
     .regex(
       /^(\d+[smhdwy])$|^\d+$/,
       "REFRESH_TOKEN_EXPIRY must be like '1d', '7d', or a number of seconds"
-    ),
+    )
+    .default("5d"),
   MAILTRAP_SMTP_HOST: z.string().startsWith("sandbox.smtp"),
   MAILTRAP_SMTP_PORT: z.coerce.number().default(2525),
   MAILTRAP_SMTP_USER: z.string("SMTP user missing"),

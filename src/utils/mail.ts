@@ -20,6 +20,7 @@ async function sendMail(
 
   const mail: Mail.Options = {
     ...options,
+    from: "prjoectbase@shiv.com",
     text: textContent,
     html: htmlContent,
   };

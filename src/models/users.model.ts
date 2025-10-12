@@ -1,24 +1,50 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Model, Schema } from "mongoose";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import env from "../../env.ts";
 
-const userSchema = new Schema(
+interface IUser {
+  userName: string;
+  email: string;
+  avatar: {
+    url: string;
+    publicID: string;
+    localPath: string;
+  };
+  fullName: string;
+  password: string;
+  refreshToken: string;
+  isEmailVerified: boolean;
+  emailVerificationToken: string;
+  emailVerificationExpiry: Date;
+  forgotPasswordToken: string;
+  forgotPasswordExpiry: Date;
+}
+
+interface IUserMethods {
+  generateAccessToken: () => string;
+  generateRefreshToken: () => string;
+  generateRandomToken: () => {
+    hashedToken: string;
+    unhasedToken: string;
+    tokenExpiry: number;
+  };
+}
+
+type UserModel = Model<IUser, {}, IUserMethods>;
+
+const userSchema = new Schema<IUser, UserModel, IUserMethods>(
   {
     userName: {
       type: String,
       required: true,
-      trim: true,
-      lowercase: true,
       index: true,
       unique: true,
     },
     email: {
       type: String,
       required: true,
-      trim: true,
-      lowercase: true,
       unique: true,
     },
     avatar: {
@@ -47,6 +73,9 @@ const userSchema = new Schema(
     },
     emailVerificationToken: {
       type: String,
+    },
+    emailVerificationExpiry: {
+      type: Date,
     },
     forgotPasswordToken: {
       type: String,
@@ -116,6 +145,6 @@ userSchema.methods.generateRandomToken = function () {
 
   return { unhasedToken, hashedToken, tokenExpiry };
 };
-const User = mongoose.model("User", userSchema);
+const User = mongoose.model<IUser, UserModel>("User", userSchema);
 
 export default User;

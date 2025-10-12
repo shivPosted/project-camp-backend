@@ -4,6 +4,7 @@ import morgan from "morgan";
 import cors from "cors";
 import env, { isTest } from "../env.ts";
 import healthCheckRouter from "./routes/healthCheck.route.ts";
+import authRouter from "./routes/auth.route.ts";
 
 const app = express();
 
@@ -54,5 +55,6 @@ app.use(
 app.use(express.static("public"));
 
 app.use("/api/v1/healthcheck", healthCheckRouter);
+app.use("/api/v1/auth", authRouter);
 
 export default app;

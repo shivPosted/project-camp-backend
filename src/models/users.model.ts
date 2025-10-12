@@ -17,9 +17,9 @@ interface IUser {
   refreshToken: string;
   isEmailVerified: boolean;
   emailVerificationToken: string;
-  emailVerificationExpiry: Date;
+  emailVerificationExpiry: number;
   forgotPasswordToken: string;
-  forgotPasswordExpiry: Date;
+  forgotPasswordExpiry: number;
 }
 
 interface IUserMethods {
@@ -75,13 +75,13 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
       type: String,
     },
     emailVerificationExpiry: {
-      type: Date,
+      type: Number, //time in ms
     },
     forgotPasswordToken: {
       type: String,
     },
     forgotPasswordExpiry: {
-      type: Date,
+      type: Number, //time in ms
     },
     refreshToken: {
       type: String,

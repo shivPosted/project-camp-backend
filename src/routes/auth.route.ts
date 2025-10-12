@@ -1,6 +1,7 @@
 import { Router } from "express";
 import z, { lowercase } from "zod";
 import validateSchema from "../validaters/validateZodSchema.ts";
+import { registerUser } from "../controllers/auth.controller.ts";
 
 const authRouter = Router();
 
@@ -41,8 +42,13 @@ export const registerBodySchema = z.object({
     .string()
     .min(3, "full name should be at least 3 characters long")
     .trim()
-    .lowercase(),
+    .lowercase()
+    .optional(),
 });
 
-authRouter.post("/register", validateSchema(registerBodySchema, "body"));
+authRouter.post(
+  "/register",
+  validateSchema(registerBodySchema, "body"),
+  registerUser
+);
 export default authRouter;

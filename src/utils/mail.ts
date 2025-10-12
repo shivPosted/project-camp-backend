@@ -9,7 +9,7 @@ async function sendMail(
   mailgenContent: Mailgen.Content
 ) {
   //guard clause if core fields are not recieved
-  if (!options.from || !options.to || !options.subject) {
+  if (!options.to || !options.subject) {
     throw new Error(
       "Missing necessary fields from mail options. from, to or subject"
     );
@@ -44,7 +44,7 @@ function emailVerificationMailgenContent(
         instructions: "To get Started, please click here",
         button: {
           text: "Confirm your Account",
-          color: "#abe9b3",
+          color: "#9ece6a",
           link: verificationURL,
         },
       },
@@ -61,7 +61,7 @@ function forgotPasswordMailgenContent(resetURL: string): Mailgen.Content {
         instructions: "Click below to change password",
         button: {
           text: "Reset Password",
-          color: "#9d7cd8",
+          color: "#bb9af7",
           link: resetURL,
         },
       },

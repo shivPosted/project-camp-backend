@@ -6,8 +6,11 @@ import asyncHandler from "../utils/asyncHandler.ts";
 import env from "../../env.ts";
 import { emailVerificationMailgenContent, sendMail } from "../utils/mail.ts";
 import ApiResponse from "../utils/apiResponse.ts";
+import { type ObjectIdSchemaDefinition } from "mongoose";
 
-const generateAccessAndRefreshToken = async (userId) => {
+const generateAccessAndRefreshToken = async (
+  userId: ObjectIdSchemaDefinition
+) => {
   try {
     const user = await User.findById(userId);
 
@@ -43,10 +46,6 @@ const registerUser = asyncHandler<any, any, RegisterUserBodySchema>(
     });
 
     if (!user) throw new ApiError("Could not create user", 500);
-
-    const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
-      user._id
-    );
 
     const { hashedToken, unhasedToken, tokenExpiry } =
       user.generateRandomToken();

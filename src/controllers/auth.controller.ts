@@ -1,5 +1,8 @@
 import bcrypt from "bcrypt";
-import type { RegisterUserBodySchema } from "../@types/reqSchema.ts";
+import type {
+  LoginUsrBodySchema,
+  RegisterUserBodySchema,
+} from "../@types/reqSchema.ts";
 import User from "../models/users.model.ts";
 import ApiError from "../utils/apiError.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
@@ -7,6 +10,11 @@ import env from "../../env.ts";
 import { emailVerificationMailgenContent, sendMail } from "../utils/mail.ts";
 import ApiResponse from "../utils/apiResponse.ts";
 import { type ObjectIdSchemaDefinition } from "mongoose";
+
+const cookiesOptions = {
+  httpOnly: true,
+  secure: true,
+};
 
 const generateAccessAndRefreshToken = async (
   userId: ObjectIdSchemaDefinition
@@ -86,4 +94,44 @@ const registerUser = asyncHandler<any, any, RegisterUserBodySchema>(
   }
 );
 
-export { registerUser };
+const loginUser = asyncHandler<any, any, LoginUsrBodySchema>(
+  async (req, res) => {
+    const { userName, password } = req.body;
+    const user = await User.findOne({
+      userName,
+    });
+
+    //checking if user exists
+    if (!user) throw new ApiError("User does not exist", 404);
+
+    const isPasswordCorrect = await user.isPasswordCorrect(password);
+    console.log(isPasswordCorrect);
+
+    if (!isPasswordCorrect)
+      throw new ApiError("Incorrect username or password", 400);
+
+    const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
+      user._id
+    );
+
+    const loggedInUser = await User.findById(user._id).select(
+      "-password -refreshToken -emailVerificationToken -emailVerificationExpiry"
+    );
+
+    if (!loggedInUser) {
+      throw new ApiError("Could not log in user", 500);
+    }
+
+    return res
+      .status(200)
+      .cookie("accessToken", accessToken, cookiesOptions)
+      .cookie("refreshToken", refreshToken, cookiesOptions)
+      .json(
+        new ApiResponse(200, "User logged in successfully", {
+          user: loggedInUser,
+        })
+      );
+  }
+);
+
+export { registerUser, loginUser };

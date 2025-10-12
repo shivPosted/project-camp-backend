@@ -5,6 +5,7 @@ import cors from "cors";
 import env, { isTest } from "../env.ts";
 import healthCheckRouter from "./routes/healthCheck.route.ts";
 import authRouter from "./routes/auth.route.ts";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
@@ -44,6 +45,8 @@ app.use(
     limit: "16kb",
   })
 );
+//for handling cookies data
+app.use(cookieParser());
 //for handling requests  from encoded urls
 app.use(
   express.urlencoded({

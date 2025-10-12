@@ -3,34 +3,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import env from "../../env.ts";
-
-interface IUser {
-  userName: string;
-  email: string;
-  avatar: {
-    url: string;
-    publicID: string;
-    localPath: string;
-  };
-  fullName: string;
-  password: string;
-  refreshToken: string;
-  isEmailVerified: boolean;
-  emailVerificationToken: string;
-  emailVerificationExpiry: number;
-  forgotPasswordToken: string;
-  forgotPasswordExpiry: number;
-}
-
-interface IUserMethods {
-  generateAccessToken: () => string;
-  generateRefreshToken: () => string;
-  generateRandomToken: () => {
-    hashedToken: string;
-    unhasedToken: string;
-    tokenExpiry: number;
-  };
-}
+import type { IUser, IUserMethods } from "../@types/modelTypes.ts";
 
 type UserModel = Model<IUser, {}, IUserMethods>;
 
@@ -94,9 +67,10 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
 
 //adding pre hook for save to encrypt password if new or modified
 userSchema.pre("save", async function (next) {
-  if (!this.isModified(this.password)) next(); //return immediately if password is not modified or if another fields are getting modified
+  if (!this.isModified("password")) next(); //return immediately if password is not modified or if another fields are getting modified
 
   this.password = await bcrypt.hash(this.password, env.SALT_ROUDS);
+  console.log(this.password);
   next();
 });
 

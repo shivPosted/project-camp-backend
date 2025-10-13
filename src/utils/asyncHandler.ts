@@ -17,7 +17,7 @@ export function asyncHandler<
   ) => Promise<unknown> | unknown
 ): RequestHandler<P, ResBody, ReqBody, ReqQuery, Locals> {
   return (req, res, next) => {
-    Promise.resolve(fn(req, res, next)).catch((err) => next(err));
+    return Promise.resolve(fn(req, res, next)).catch((err) => next(err));
   };
 }
 

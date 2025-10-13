@@ -1,11 +1,12 @@
 import mongoose, { Model, Schema } from "mongoose";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import crypto from "node:crypto";
 import env from "../../env.ts";
 import type { IUser, IUserMethods } from "../@types/modelTypes.ts";
 
 type UserModel = Model<IUser, {}, IUserMethods>;
+import type { ms } from "zod/v4/locales";
 
 const userSchema = new Schema<IUser, UserModel, IUserMethods>(
   {

@@ -68,6 +68,23 @@ export const resetForgotPasswordBodySchema = z.object({
     .min(8, "Password must be at least 8 characters long"),
 });
 
+export const changePasswordBodySchema = resetForgotPasswordBodySchema
+  .extend({
+    oldPassword: z.string("Old password is required"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    error: "Passwords do not match",
+    path: ["confirmPassword"], //error path points to confirm password field
+  });
+//password matching
+resetForgotPasswordBodySchema.refine(
+  (data) => data.newPassword === data.confirmPassword,
+  {
+    error: "Passwords do not match",
+    path: ["confirmPassword"], //error path points to confirm password field
+  }
+);
+
 export type LoginUsrBodySchema = z.infer<typeof loginBodySchema>;
 export type RegisterUserBodySchema = z.infer<typeof registerBodySchema>;
 export type ParamsVerifyEmail = z.infer<typeof verifyEmailParams>;
@@ -75,3 +92,4 @@ export type ForgotPasswordBodySchema = z.infer<typeof forgotPasswordBodySchema>;
 export type ResetPasswordBodySchema = z.infer<
   typeof resetForgotPasswordBodySchema
 >;
+export type ChangePasswordBodySchmea = z.infer<typeof changePasswordBodySchema>;

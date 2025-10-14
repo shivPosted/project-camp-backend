@@ -1,6 +1,7 @@
 import { Router } from "express";
 import validateSchema from "../validaters/validateZodSchema.ts";
 import {
+  changePassword,
   forgotPasswordRequest,
   loginUser,
   logoutUser,
@@ -11,6 +12,8 @@ import {
   verifyEmail,
 } from "../controllers/auth.controller.ts";
 import {
+  changePasswordBodySchema,
+  changePasswordBodySchmea,
   forgotPasswordBodySchema,
   loginBodySchema,
   registerBodySchema,
@@ -52,4 +55,11 @@ authRouter.post(
   validateSchema(resetForgotPasswordBodySchema, "body"),
   resetForgotPassword
 );
+authRouter.post(
+  "/changePassword",
+  authMiddleware,
+  validateSchema(changePasswordBodySchema, "body"),
+  changePassword
+);
+
 export default authRouter;

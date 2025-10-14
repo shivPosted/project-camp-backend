@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import type {
+  ChangePasswordBodySchmea,
   ForgotPasswordBodySchema,
   LoginUsrBodySchema,
   ParamsVerifyEmail,
@@ -302,10 +303,7 @@ const resetForgotPassword = asyncHandler<
   ResetPasswordBodySchema
 >(async (req, res) => {
   const { verifyingToken } = req.params;
-  const { newPassword, confirmPassword } = req.body;
-
-  if (newPassword !== confirmPassword)
-    throw new ApiError("The typed password does not match", 400);
+  const { newPassword } = req.body;
 
   const hashedToken = crypto
     .createHash("sha256")
@@ -328,6 +326,25 @@ const resetForgotPassword = asyncHandler<
     .json(new ApiResponse(200, "Password successfully changed"));
 });
 
+const changePassword = asyncHandler<any, any, ChangePasswordBodySchmea>(
+  async (req, res) => {
+    const { newPassword, oldPassword } = req.body;
+
+    const user = await User.findById(req.user._id);
+    if (!user) throw new ApiError("Invalid token provided", 400);
+
+    const isPasswordValid = await user.isPasswordCorrect(oldPassword);
+
+    if (!isPasswordValid) throw new ApiError("Invalid password provided", 400);
+
+    user.password = newPassword;
+    await user.save({ validateBeforeSave: false });
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, "Password updated successfully"));
+  }
+);
 export {
   registerUser,
   loginUser,
@@ -337,4 +354,5 @@ export {
   refreshToken,
   forgotPasswordRequest,
   resetForgotPassword,
+  changePassword,
 };

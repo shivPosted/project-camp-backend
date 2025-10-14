@@ -4,6 +4,7 @@ import {
   loginUser,
   logoutUser,
   registerUser,
+  resendVerificationMail,
   verifyEmail,
 } from "../controllers/auth.controller.ts";
 import {
@@ -27,5 +28,10 @@ authRouter.post(
   "/verify-email/:verifyingToken",
   validateSchema(verifyEmailParams, "params"),
   verifyEmail
+);
+authRouter.post(
+  "/resendVerificationMail",
+  authMiddleware,
+  resendVerificationMail
 );
 export default authRouter;

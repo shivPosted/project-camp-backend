@@ -206,4 +206,23 @@ const verifyEmail = asyncHandler<ParamsVerifyEmail>(async (req, res) => {
   );
 });
 
-export { registerUser, loginUser, logoutUser, verifyEmail };
+const resendVerificationMail = asyncHandler(async (req, res) => {
+  const mailOptions: GenerateAndSendMailObj = {
+    host: req.get("host"),
+    protocol: req.protocol,
+    userId: req.user._id,
+    email: req.user.email,
+  };
+  await generateAndSendMail(mailOptions);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, "verification email sent successfully"));
+});
+export {
+  registerUser,
+  loginUser,
+  logoutUser,
+  verifyEmail,
+  resendVerificationMail,
+};

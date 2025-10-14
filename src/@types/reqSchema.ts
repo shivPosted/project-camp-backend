@@ -50,6 +50,11 @@ export const verifyEmailParams = z.object({
   verifyingToken: z.string("No token recieved"),
 });
 
+export const forgotPasswordBodySchema = z.object({
+  email: z.string("Please provide a valid email address"),
+});
+
 export type LoginUsrBodySchema = z.infer<typeof loginBodySchema>;
 export type RegisterUserBodySchema = z.infer<typeof registerBodySchema>;
 export type ParamsVerifyEmail = z.infer<typeof verifyEmailParams>;
+export type ForgotPasswordBodySchema = z.infer<typeof forgotPasswordBodySchema>;

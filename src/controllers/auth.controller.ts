@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import type {
+  ForgotPasswordBodySchema,
   LoginUsrBodySchema,
   ParamsVerifyEmail,
   RegisterUserBodySchema,
@@ -10,7 +11,11 @@ import User from "../models/users.model.ts";
 import ApiError from "../utils/apiError.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import env from "../../env.ts";
-import { emailVerificationMailgenContent, sendMail } from "../utils/mail.ts";
+import {
+  emailVerificationMailgenContent,
+  forgotPasswordMailgenContent,
+  sendMail,
+} from "../utils/mail.ts";
 import ApiResponse from "../utils/apiResponse.ts";
 import { type ObjectIdSchemaDefinition } from "mongoose";
 import type { GenerateAndSendMailObj } from "../@types/controller.types.ts";
@@ -253,6 +258,43 @@ const refreshToken = asyncHandler(async (req, res) => {
       })
     );
 });
+
+//password related controllers
+const forgotPasswordRequest = asyncHandler<any, any, ForgotPasswordBodySchema>(
+  async (req, res) => {
+    const { email } = req.body;
+
+    const user = await User.findOne({
+      email,
+    });
+
+    if (!user) {
+      throw new ApiError("The email is not registered", 404);
+    }
+
+    const { hashedToken, unhasedToken, tokenExpiry } =
+      user.generateRandomToken();
+
+    user.forgotPasswordToken = hashedToken;
+    user.forgotPasswordExpiry = tokenExpiry;
+    await user.save({ validateBeforeSave: false });
+
+    await sendMail(
+      {
+        to: email,
+        subject: "Change password request",
+      },
+      forgotPasswordMailgenContent(
+        `${req.protocol}://${req.get("host")}/api/v1/auth/forgotPasswordRequest/${unhasedToken}`
+      )
+    );
+
+    return res
+      .status(200)
+      .json(new ApiError("reset link has been sent to your mail id", 200));
+  }
+);
+
 export {
   registerUser,
   loginUser,
@@ -260,4 +302,5 @@ export {
   verifyEmail,
   resendVerificationMail,
   refreshToken,
+  forgotPasswordRequest,
 };

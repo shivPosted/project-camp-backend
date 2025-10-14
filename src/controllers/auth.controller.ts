@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import crypto from "node:crypto";
+import jwt from "jsonwebtoken";
 import type {
   LoginUsrBodySchema,
   ParamsVerifyEmail,
@@ -12,7 +13,6 @@ import env from "../../env.ts";
 import { emailVerificationMailgenContent, sendMail } from "../utils/mail.ts";
 import ApiResponse from "../utils/apiResponse.ts";
 import { type ObjectIdSchemaDefinition } from "mongoose";
-import type { AuthenticatedRequest } from "../middlewares/auth.middleware.ts";
 import type { GenerateAndSendMailObj } from "../@types/controller.types.ts";
 
 const cookiesOptions = {
@@ -219,10 +219,45 @@ const resendVerificationMail = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(200, "verification email sent successfully"));
 });
+
+const refreshToken = asyncHandler(async (req, res) => {
+  const recievedToken =
+    req.body.refreshToken ||
+    req.cookies.refreshToken ||
+    req.header("Authorization")?.split(" ")?.[1];
+
+  if (!recievedToken)
+    throw new ApiError("No token recieved, verification failed", 400);
+
+  const decodedToken = jwt.verify(recievedToken, env.REFRESH_TOKEN_SECRET);
+
+  if (!decodedToken) throw new ApiError("Invlalid token", 400);
+
+  const user = await User.findById(decodedToken._id);
+
+  const tokenVerified = user?.refreshToken === recievedToken;
+  if (!tokenVerified) throw new ApiError("Invlalid token", 400);
+
+  const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
+    user._id
+  );
+
+  return res
+    .status(200)
+    .cookie("accessToken", accessToken, cookiesOptions)
+    .cookie("accessToken", accessToken, cookiesOptions)
+    .json(
+      new ApiResponse(200, "Token refreshed", {
+        accessToken,
+        refreshToken,
+      })
+    );
+});
 export {
   registerUser,
   loginUser,
   logoutUser,
   verifyEmail,
   resendVerificationMail,
+  refreshToken,
 };

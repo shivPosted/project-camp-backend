@@ -3,6 +3,7 @@ import validateSchema from "../validaters/validateZodSchema.ts";
 import {
   loginUser,
   logoutUser,
+  refreshToken,
   registerUser,
   resendVerificationMail,
   verifyEmail,
@@ -34,4 +35,5 @@ authRouter.post(
   authMiddleware,
   resendVerificationMail
 );
+authRouter.post("/refreshToken", authMiddleware, refreshToken);
 export default authRouter;

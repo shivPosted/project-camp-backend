@@ -13,6 +13,7 @@ import { emailVerificationMailgenContent, sendMail } from "../utils/mail.ts";
 import ApiResponse from "../utils/apiResponse.ts";
 import { type ObjectIdSchemaDefinition } from "mongoose";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware.ts";
+import type { GenerateAndSendMailObj } from "../@types/controller.types.ts";
 
 const cookiesOptions = {
   httpOnly: true,
@@ -37,6 +38,37 @@ const generateAccessAndRefreshToken = async (
   }
 };
 
+const generateAndSendMail = async ({
+  userId,
+  email,
+  protocol,
+  host,
+}: GenerateAndSendMailObj) => {
+  try {
+    const user = await User.findById(userId);
+    const { hashedToken, unhasedToken, tokenExpiry } =
+      user.generateRandomToken();
+
+    user.emailVerificationToken = hashedToken; //saving hased token in db
+    user.emailVerificationExpiry = tokenExpiry;
+
+    await user.save({ validateBeforeSave: false });
+
+    await sendMail(
+      {
+        to: email,
+        subject: "Please verfiy your email",
+      },
+      emailVerificationMailgenContent(
+        user.userName,
+        `${protocol}://${host}/api/v1/auth/verify-email/${unhasedToken}` //sending unhased token in verification vs saving hased in db
+      )
+    );
+  } catch (error) {
+    throw new ApiError("Could not send verification email", 500);
+  }
+};
+
 const registerUser = asyncHandler<any, any, RegisterUserBodySchema>(
   async (req, res) => {
     const { email, userName, password } = req.body;
@@ -58,24 +90,12 @@ const registerUser = asyncHandler<any, any, RegisterUserBodySchema>(
 
     if (!user) throw new ApiError("Could not create user", 500);
 
-    const { hashedToken, unhasedToken, tokenExpiry } =
-      user.generateRandomToken();
-
-    user.emailVerificationToken = hashedToken; //saving hased token in db
-    user.emailVerificationExpiry = tokenExpiry;
-
-    await user.save({ validateBeforeSave: false });
-
-    await sendMail(
-      {
-        to: email,
-        subject: "Please verfiy your email",
-      },
-      emailVerificationMailgenContent(
-        userName,
-        `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unhasedToken}` //sending unhased token in verification vs saving hased in db
-      )
-    );
+    await generateAndSendMail({
+      userId: user._id,
+      email,
+      protocol: req.protocol,
+      host: req.get("host"),
+    });
 
     const createdUser = await User.findById(user._id).select(
       "-password -refreshToken -emailVerificationToken -emailVerificationExpiry"

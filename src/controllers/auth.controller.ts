@@ -1,6 +1,8 @@
 import bcrypt from "bcrypt";
+import crypto from "node:crypto";
 import type {
   LoginUsrBodySchema,
+  ParamsVerifyEmail,
   RegisterUserBodySchema,
 } from "../@types/reqSchema.ts";
 import User from "../models/users.model.ts";
@@ -10,6 +12,7 @@ import env from "../../env.ts";
 import { emailVerificationMailgenContent, sendMail } from "../utils/mail.ts";
 import ApiResponse from "../utils/apiResponse.ts";
 import { type ObjectIdSchemaDefinition } from "mongoose";
+import type { AuthenticatedRequest } from "../middlewares/auth.middleware.ts";
 
 const cookiesOptions = {
   httpOnly: true,
@@ -105,7 +108,6 @@ const loginUser = asyncHandler<any, any, LoginUsrBodySchema>(
     if (!user) throw new ApiError("User does not exist", 404);
 
     const isPasswordCorrect = await user.isPasswordCorrect(password);
-    console.log(isPasswordCorrect);
 
     if (!isPasswordCorrect)
       throw new ApiError("Incorrect username or password", 400);
@@ -155,4 +157,33 @@ const logoutUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, "User logged out successfully"));
 });
 
-export { registerUser, loginUser, logoutUser };
+const verifyEmail = asyncHandler<ParamsVerifyEmail>(async (req, res) => {
+  const { verifyingToken } = req.params;
+
+  //as the recieved token was planned to be unhased , hasing it to check if it matching with saved hased version
+  const hashedToken = crypto
+    .createHash("sha256")
+    .update(verifyingToken)
+    .digest("hex");
+  const user = await User.findOne({
+    emailVerificationToken: hashedToken,
+    emailVerificationExpiry: { $gt: Date.now() }, //verifying for time expiry of token stored in db
+  });
+  if (!user)
+    throw new ApiError("Token verification failed, User not found", 404);
+
+  if (user.isEmailVerified)
+    return res.status(200).json(new ApiResponse(200, "User already verified"));
+
+  //setting verification to true
+  user.isEmailVerified = true;
+  user.save({ validateBeforeSave: false });
+
+  return res.status(200).json(
+    new ApiResponse(200, "Email verified successfully", {
+      isEmailVerified: true,
+    })
+  );
+});
+
+export { registerUser, loginUser, logoutUser, verifyEmail };

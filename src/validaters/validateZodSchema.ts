@@ -8,7 +8,7 @@ function validateSchema<T extends ZodType>(
 ): RequestHandler {
   return function (req, res, next) {
     try {
-      const validatedData = schema.parse(req.body);
+      const validatedData = schema.parse(req[target]);
       req[target] = validatedData;
       next();
     } catch (error) {

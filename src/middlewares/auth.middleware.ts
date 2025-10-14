@@ -1,7 +1,7 @@
 import type { Request } from "express";
 import asyncHandler from "../utils/asyncHandler.ts";
 import ApiError from "../utils/apiError.ts";
-import jwt, { type JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import env from "../../env.ts";
 import User from "../models/users.model.ts";
 
@@ -11,7 +11,7 @@ interface DecodedToken extends jwt.JwtPayload {
   userName: string;
 }
 
-interface AuthenticatedRequest extends Request {
+export interface AuthenticatedRequest extends Request {
   user?: DecodedToken;
 }
 

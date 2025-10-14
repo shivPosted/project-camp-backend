@@ -54,7 +54,24 @@ export const forgotPasswordBodySchema = z.object({
   email: z.string("Please provide a valid email address"),
 });
 
+export const resetForgotPasswordBodySchema = z.object({
+  newPassword: z
+    .string()
+    .min(8, "Password must be at least 8 characters long")
+    .max(32, "Password can be at most 32 characters")
+    .regex(
+      /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$/,
+      "Password must include uppercase, lowercase, and number"
+    ),
+  confirmPassword: z
+    .string()
+    .min(8, "Password must be at least 8 characters long"),
+});
+
 export type LoginUsrBodySchema = z.infer<typeof loginBodySchema>;
 export type RegisterUserBodySchema = z.infer<typeof registerBodySchema>;
 export type ParamsVerifyEmail = z.infer<typeof verifyEmailParams>;
 export type ForgotPasswordBodySchema = z.infer<typeof forgotPasswordBodySchema>;
+export type ResetPasswordBodySchema = z.infer<
+  typeof resetForgotPasswordBodySchema
+>;

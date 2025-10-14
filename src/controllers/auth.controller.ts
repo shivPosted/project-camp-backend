@@ -6,6 +6,7 @@ import type {
   LoginUsrBodySchema,
   ParamsVerifyEmail,
   RegisterUserBodySchema,
+  ResetPasswordBodySchema,
 } from "../@types/reqSchema.ts";
 import User from "../models/users.model.ts";
 import ApiError from "../utils/apiError.ts";
@@ -295,6 +296,38 @@ const forgotPasswordRequest = asyncHandler<any, any, ForgotPasswordBodySchema>(
   }
 );
 
+const resetForgotPassword = asyncHandler<
+  ParamsVerifyEmail,
+  any,
+  ResetPasswordBodySchema
+>(async (req, res) => {
+  const { verifyingToken } = req.params;
+  const { newPassword, confirmPassword } = req.body;
+
+  if (newPassword !== confirmPassword)
+    throw new ApiError("The typed password does not match", 400);
+
+  const hashedToken = crypto
+    .createHash("sha256")
+    .update(verifyingToken)
+    .digest("hex");
+
+  const user = await User.findOne({
+    forgotPasswordToken: hashedToken,
+    forgotPasswordExpiry: { $gt: Date.now() },
+  });
+  if (!user) throw new ApiError("Invalid or expired token", 404);
+
+  user.password = newPassword;
+  user.forgotPasswordExpiry = undefined;
+  user.forgotPasswordToken = undefined;
+  await user.save({ validateBeforeSave: false });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, "Password successfully changed"));
+});
+
 export {
   registerUser,
   loginUser,
@@ -303,4 +336,5 @@ export {
   resendVerificationMail,
   refreshToken,
   forgotPasswordRequest,
+  resetForgotPassword,
 };

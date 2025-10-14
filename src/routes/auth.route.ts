@@ -1,16 +1,20 @@
 import { Router } from "express";
 import validateSchema from "../validaters/validateZodSchema.ts";
 import {
+  forgotPasswordRequest,
   loginUser,
   logoutUser,
   refreshToken,
   registerUser,
   resendVerificationMail,
+  resetForgotPassword,
   verifyEmail,
 } from "../controllers/auth.controller.ts";
 import {
+  forgotPasswordBodySchema,
   loginBodySchema,
   registerBodySchema,
+  resetForgotPasswordBodySchema,
   verifyEmailParams,
 } from "../@types/reqSchema.ts";
 import { authMiddleware } from "../middlewares/auth.middleware.ts";
@@ -36,4 +40,16 @@ authRouter.post(
   resendVerificationMail
 );
 authRouter.post("/refreshToken", authMiddleware, refreshToken);
+
+authRouter.post(
+  "/forgotPasswordRequest",
+  validateSchema(forgotPasswordBodySchema, "body"),
+  forgotPasswordRequest
+);
+authRouter.post(
+  "/resetPassword",
+  validateSchema(verifyEmailParams, "params"),
+  validateSchema(resetForgotPasswordBodySchema, "body"),
+  resetForgotPassword
+);
 export default authRouter;

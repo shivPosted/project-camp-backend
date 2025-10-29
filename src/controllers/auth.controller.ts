@@ -293,7 +293,7 @@ const forgotPasswordRequest = asyncHandler<any, any, ForgotPasswordBodySchema>(
 
     return res
       .status(200)
-      .json(new ApiError("reset link has been sent to your mail id", 200));
+      .json(new ApiResponse(200, "reset link has been sent successfully"));
   }
 );
 

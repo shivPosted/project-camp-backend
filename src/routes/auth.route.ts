@@ -13,7 +13,6 @@ import {
 } from "../controllers/auth.controller.ts";
 import {
   changePasswordBodySchema,
-  changePasswordBodySchmea,
   forgotPasswordBodySchema,
   loginBodySchema,
   registerBodySchema,
@@ -50,15 +49,16 @@ authRouter.post(
   forgotPasswordRequest
 );
 authRouter.post(
-  "/resetPassword",
+  "/resetPassword/:verifyingToken",
   validateSchema(verifyEmailParams, "params"),
   validateSchema(resetForgotPasswordBodySchema, "body"),
   resetForgotPassword
 );
+
 authRouter.post(
   "/changePassword",
-  authMiddleware,
   validateSchema(changePasswordBodySchema, "body"),
+  authMiddleware,
   changePassword
 );
 
